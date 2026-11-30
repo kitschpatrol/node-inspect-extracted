@@ -10,6 +10,7 @@ pnpm-lock.yaml
 .c8rc
 .devcontainer/
 .ncurc
+.ncurc.mjs
 eslint.config.mjs
 example-esm/
 example/
