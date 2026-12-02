@@ -7,17 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 (Node.js support requirements have sometimes increased in minor or patch releases.)
 
-## [Unreleased]
+Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
+
+## [3.3.6-fork.1] - 2026-12-02
 
 ### Added
 
 - Ship standalone native ESM, CommonJS, and UMD bundles with conditional exports, CDN entry points, and side-effect-free package metadata.
 - Expose `package.json` as an importable package subpath.
+- Export `InspectContext` and `Inspectable` for custom inspection hooks, along with `InspectStyle`, `InspectStyles`, and the ANSI color types.
 
 ### Changed
 
 - **Breaking:** Rename the fork distribution to `@kitschpatrol/node-inspect-extracted`, requiring scoped installation and import paths.
 - **Breaking:** Raise the declared minimum Node.js version from 14 to 14.6.0.
+- **Breaking:** Type `inspect.colors` entries as ANSI code pairs and `inspect.styles` entries as color names or functions. TypeScript callers that use a style as a string now need to narrow its type.
+- **Breaking:** Make `Style` an alias of `InspectStyle`, adding `name` to the set of values that exhaustive style mappings must cover.
 
 ### Removed
 
@@ -30,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 
 - Document the scoped fork, installation, and native browser ESM usage; add an ESM browser example.
+- Expand the inspection option reference, add a `numericSeparator` example, and document the return value of `inspect()`.
+- Link to the full API and limitations guide and document the plan to deprecate the fork once upstream ships wrapper-free ESM.
 
 ### Maintenance
 
@@ -38,27 +45,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Handle permission-model access denials when resolving the test temporary-directory root and synchronize the test helper with Node.js 26.13.
 - Refresh development dependencies and pnpm, update workspace policies and fork-synchronization automation, and pin workflow Actions.
 - Update the release script to pass an npm one-time password retrieved through the 1Password CLI.
+- Generate the changelog with Chagent during `pnpm release` and update the GitHub release-notes action that reads it.
+- Move npm publishing from the GitHub release workflow to the local `pnpm release` command.
+- Add a separate MIT license notice for the fork's modifications.
+- Run the module namespace regression test against the extracted inspector and keep the shared test harness compatible with Node.js 14.6.
+- Provision Node.js 26 and pnpm in the development container.
+- Use a JavaScript npm-check-updates configuration to exempt local packages from the update cooldown.
+- Migrate object-literal linting to ESLint Stylistic 6's `list-style` rule.
+- Enable pnpm-managed skills for `mdat` and `tsdown` in `.agents/skills` and `.claude/skills`.
 
-## [3.3.4] - 2026-10-10
-
-### Added
-
-- Include the `error` and `suppressed` properties of SuppressedError objects, including nested suppressed errors.
-
-### Changed
-
-- Preserve namespaced `Symbol.toStringTag` names and restore explicit built-in tags for subclasses.
+## [3.3.6] - 2026-11-15
 
 ### Fixed
 
-- Strip OSC escape sequences and colon-separated ANSI parameters correctly.
-- Keep indentation balanced when inspecting detached DataView metadata.
-- Inspect functions returned by getters as functions, including circular references.
-- Honor `breakLength: Infinity` for single-line output while preserving existing line breaks.
+- Correct the module name in the CommonJS and ESM TypeScript declarations to `node-inspect-extracted`.
 
 ### Maintenance
 
-- Synchronize internals and regression tests with Node.js 26.11.1, refresh development dependencies and pnpm, and update lint and dependency-update policies.
+- Update pnpm to 12.18 and refresh development dependencies, including Babel Core 8.1 and ESLint plugins.
+
+## [3.3.5] - 2026-11-07
+
+### Added
+
+- Add `InspectContext` and `Inspectable` for custom inspection hooks, along with color and style types that describe ANSI code pairs and function-valued styles.
+
+### Changed
+
+- **Breaking:** Declare the CommonJS and ESM typings under `node:util`, breaking typed imports of `node-inspect-extracted`.
+- **Breaking:** Reference `node:util/types` in the shipped declarations, requiring Node.js typings when TypeScript checks those files.
+
+### Removed
+
+- **Breaking:** Drop the `Style`, `CustomInspectFunction`, and `InspectOptionsStylized` types and the declarations for `Proxy`, `stylizeWithColor`, and `stylizeWithHTML`.
+
+### Documentation
+
+- Expand the `InspectOptions` reference, update inspection examples to use ESM imports, and add a `numericSeparator` example.
+
+### Maintenance
+
+- Run the GitHub Actions test workflow on Node.js 26.
+- Provision Node.js 26 and pnpm in the development container.
+- Synchronize the test temporary-directory helper with Node.js 26.13 so it can resolve `NODE_TEST_DIR` under restricted filesystem read permissions.
+- Refresh pnpm, Babel, Webpack, and ESLint tooling, add `@types/node` for development, and set pnpm overrides for `glob` and `minimatch`.
+- Exempt local packages from the npm-check-updates cooldown, update pnpm's audit allowlist, and remove a stale release-age exemption.
 
 ## [3.3.4-fork.2] - 2026-11-02
 
@@ -103,27 +134,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add cross-platform CI, link checks, GitHub release and metadata workflows, and scheduled upstream-fork synchronization.
 - Synchronize internals and regression tests with Node.js 26.11.1, refresh development dependencies and pnpm, and update lint and dependency-update policies.
 
-## [3.3.3] - 2026-07-21
+## [3.3.4] - 2026-10-10
+
+### Added
+
+- Include the `error` and `suppressed` properties of SuppressedError objects, including nested suppressed errors.
 
 ### Changed
 
-- Display wrapped proxies as `Proxy(...)` when `showProxy` is false, retaining nesting and revoked-proxy information.
+- Preserve namespaced `Symbol.toStringTag` names and restore explicit built-in tags for subclasses.
 
 ### Fixed
 
-- Provide separate ESM and CommonJS declaration paths through conditional package exports.
-- Unwrap nested tracked proxies without triggering their handlers during inspection and string formatting.
-- Prevent colored stack inspection from looping indefinitely when a `node_modules` path ends without another separator.
-- Preserve negative zero and scientific notation when numeric separators are enabled.
-
-### Documentation
-
-- Add help text describing the upstream synchronization checker's comparison and update options.
+- Strip OSC escape sequences and colon-separated ANSI parameters correctly.
+- Keep indentation balanced when inspecting detached DataView metadata.
+- Inspect functions returned by getters as functions, including circular references.
+- Honor `breakLength: Infinity` for single-line output while preserving existing line breaks.
 
 ### Maintenance
 
-- Synchronize internals and tests with Node.js 26.5.0, build before packaging, and check that CommonJS and ESM declaration files remain synchronized.
-- Refresh development dependencies, pnpm, and the development container; repair CI coverage-token forwarding and update contributor metadata.
+- Synchronize internals and regression tests with Node.js 26.11.1, refresh development dependencies and pnpm, and update lint and dependency-update policies.
 
 ## [3.3.3-fork.1] - 2026-07-27
 
@@ -159,6 +189,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace Webpack/Babel bundling with tsdown, add Vite example commands, and update contributor runtime requirements and development dependencies.
 - Add cross-platform CI, link checking, GitHub release and repository-metadata automation, plus formatting and editor setup.
 - Synchronize upstream internals and tests with Node.js 26.5.0, build before packaging, and check that CommonJS and ESM declaration files remain synchronized.
+
+## [3.3.3] - 2026-07-21
+
+### Changed
+
+- Display wrapped proxies as `Proxy(...)` when `showProxy` is false, retaining nesting and revoked-proxy information.
+
+### Fixed
+
+- Provide separate ESM and CommonJS declaration paths through conditional package exports.
+- Unwrap nested tracked proxies without triggering their handlers during inspection and string formatting.
+- Prevent colored stack inspection from looping indefinitely when a `node_modules` path ends without another separator.
+- Preserve negative zero and scientific notation when numeric separators are enabled.
+
+### Documentation
+
+- Add help text describing the upstream synchronization checker's comparison and update options.
+
+### Maintenance
+
+- Synchronize internals and tests with Node.js 26.5.0, build before packaging, and check that CommonJS and ESM declaration files remain synchronized.
+- Refresh development dependencies, pnpm, and the development container; repair CI coverage-token forwarding and update contributor metadata.
 
 ## [3.3.2] - 2026-03-22
 
@@ -521,7 +573,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Establish Webpack builds, linting, upstream-source checks, adapted Node.js tests, coverage reporting, and CI across Node.js 10–15.
 
-[Unreleased]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v3.3.4...HEAD
 [1.0.0]: https://github.com/kitschpatrol/node-inspect-extracted/releases/tag/v1.0.0
 [1.0.1]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v1.0.0...v1.0.1
 [1.0.2]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v1.0.1...v1.0.2
@@ -550,3 +601,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [3.3.4-fork.1]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v3.3.3...v3.3.4-fork.1
 [3.3.4-fork.2]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v3.3.4-fork.1...v3.3.4-fork.2
 [3.3.4]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v3.3.3...v3.3.4
+[3.3.5]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v3.3.4...v3.3.5
+[3.3.6]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v3.3.5...v3.3.6
+[3.3.6-fork.1]: https://github.com/kitschpatrol/node-inspect-extracted/compare/v3.3.6...v3.3.6-fork.1
